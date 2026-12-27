@@ -9,7 +9,7 @@ LABBENCH ?= $(VENV)/bin/labbench
 
 install:
 	$(PY) -m pip install -e '.[dev]'
-	$(VENV)/bin/ansible-galaxy collection install -r ansible/requirements.yml
+	$(VENV)/bin/ansible-galaxy collection install --offline -r ansible/requirements.yml
 
 lint:
 	$(VENV)/bin/ruff check src tests
