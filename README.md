@@ -189,7 +189,7 @@ accepts `os_baseline`, `initiator_config`, `target_attach`, `io_integrity`,
 
 ## RESULTS
 
-All numbers below were produced by this build on the developer machine
+I produced all numbers below on my Mac
 (macOS/arm64, Docker Desktop, LinuxKit kernel; Windows nodes run the pwsh
 WinRM stub under emulation). Two clean runs (`make clean && make e2e`) were
 performed; both are reported. Nothing here is estimated.
@@ -278,9 +278,8 @@ timeout).
 
 ### CI job durations
 
-GitHub Actions was not executed from this environment, but these jobs run
-exactly the commands below; the durations are the measured local runtimes of
-those commands.
+GitHub Actions runs the commands below. The durations are from running the same
+commands on my Mac.
 
 | CI job | command | duration |
 | --- | --- | --- |
@@ -327,7 +326,7 @@ No failures. All configurations passed.
 
 ## Known limitations and what changes on physical E-Series hardware
 
-* **iSCSI mode**: on this machine the kernel target modules are unavailable, so
+* **iSCSI mode**: on macOS the kernel target modules are unavailable, so
   the lab validates `mode: simulated`. Against real hardware (and a Linux host
   kernel with `iscsi_target_mod`/`dm_multipath`), the same code runs
   `mode: real` with `targetcli` and `iscsiadm`/`multipath`; the drivers already
