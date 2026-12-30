@@ -402,12 +402,13 @@ def build_sim_from_env() -> Simulator:
     portal_b = os.environ.get("LABBENCH_PORTAL_B", "172.29.0.10:3260")
     for p in (portal_a, portal_b):
         sim.add_portal(p)
+    sizes_gb = os.environ.get("LABBENCH_LUN_SIZES_GB", "8,16").split(",")
     sim.add_target(
         os.environ.get("LABBENCH_TARGET_NAME", "storage-target"),
         os.environ.get("LABBENCH_TARGET_IQN", "iqn.2026-01.labbench:storage.target1"),
         [
-            {"id": 0, "size_gb": 8, "backstore": "fileio"},
-            {"id": 1, "size_gb": 16, "backstore": "fileio"},
+            {"id": i, "size_gb": int(size), "backstore": "fileio"}
+            for i, size in enumerate(sizes_gb)
         ],
     )
     return sim

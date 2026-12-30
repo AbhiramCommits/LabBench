@@ -40,8 +40,8 @@ targets:
   - name: storage-target
     iqn: iqn.2026-01.labbench:storage.target1
     luns:
-      - {id: 0, size_gb: 8, backstore: fileio}
-      - {id: 1, size_gb: 16, backstore: fileio}
+      - {id: 0, size_gb: 2, backstore: fileio}
+      - {id: 1, size_gb: 4, backstore: fileio}
     portals:
       - 172.28.0.10:3260
       - 172.29.0.10:3260

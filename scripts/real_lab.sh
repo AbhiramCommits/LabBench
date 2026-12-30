@@ -89,6 +89,7 @@ up() {
   remote 10 'export DEBIAN_FRONTEND=noninteractive; apt-get update -q >/dev/null; apt-get install -yq "linux-modules-extra-$(uname -r)" targetcli-fb >/dev/null; modprobe iscsi_target_mod; modprobe target_core_file'
   remote 10 'cat >/opt/iscsi_sim.py' <"$here/docker/storage-target/iscsi_sim.py"
   remote 10 'systemd-run -q --unit labbench-target \
+    -E LABBENCH_LUN_SIZES_GB=2,4 \
     -E LABBENCH_INITIATORS=iqn.2026-01.lab.labbench:linux-host-1,iqn.2026-01.lab.labbench:linux-host-2 \
     python3 /opt/iscsi_sim.py --mode real'
   for _ in $(seq 60); do curl -fs http://10.77.0.10:8080/health && echo && return 0; sleep 1; done
