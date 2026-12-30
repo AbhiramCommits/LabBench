@@ -36,7 +36,7 @@ jobs:
       # First with the timeouts Ubuntu ships, then with the ones in labs/real-lab.yml.
       - name: Measure failover with the default timeouts
         run: |
-          python3 - <<'PY'
+          .venv/bin/python - <<'PY'
           import yaml
           lab = yaml.safe_load(open("labs/real-lab.yml"))
           del lab["lab"]["iscsi_timeouts"]
@@ -49,6 +49,7 @@ jobs:
           mkdir -p default-timeouts && mv artifacts/* default-timeouts/
           .venv/bin/python scripts/detach.py labs/real-lab.yml
       - name: Provision, attach, validate, collect, report
+        if: ${{ !cancelled() }}
         run: |
           lb=".venv/bin/labbench --lab labs/real-lab.yml"
           $lb provision
