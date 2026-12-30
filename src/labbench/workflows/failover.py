@@ -1,7 +1,8 @@
 """Multipath failover workflow with recovery-time measurement.
 
-For each host and N iterations: sever path A, continuously poll I/O and
-measure the time until I/O resumes on the surviving path, then restore path A
+For each host and N iterations: sever the path that carries I/O (path A in the
+simulator), continuously poll I/O and
+measure the time until I/O resumes on the surviving path, then restore the path
 and measure the time until both paths are active again. Results (min/median/
 max/p95) are written to ``artifacts/failover_<timestamp>.json``. Corrupted
 checksums or I/O outages beyond the configured ``no_path_retry`` window are
@@ -35,13 +36,13 @@ def _poll_until_recovery(
     deadline = t_down + window_s + 5.0
     errors = 0
     while time.monotonic() < deadline:
-        t = time.monotonic()
         try:
             ok = bool(driver.io_probe().get("ok"))
         except Exception:  # noqa: BLE001
             ok = False
         if ok:
-            return t - t_down, errors
+            # A real disk holds the request until it can finish, so stop the clock now.
+            return time.monotonic() - t_down, errors
         errors += 1
         time.sleep(interval_s)
     return None, errors
@@ -91,19 +92,22 @@ def _failover_host(
     for i in range(iterations):
         driver.wait_for_active_paths(2, timeout_s=15)
         driver.io_probe()  # warm the connection and confirm I/O is healthy
+        in_use = [p["portal"] for p in driver.paths().get("paths", []) if p.get("in_use")]
+        victim = in_use[0] if in_use else portal_a
 
         t_down = time.monotonic()
-        driver.fail_path(portal_a)
+        driver.fail_path(victim)
         recovery, errors = _poll_until_recovery(driver, t_down, window_s, probe_interval_s)
 
         t_restore = time.monotonic()
-        driver.restore_path(portal_a)
+        driver.restore_path(victim)
         restore_s = driver.wait_for_active_paths(2, timeout_s=20)
         restore_s = max(restore_s, time.monotonic() - t_restore)
 
         per_iteration.append(
             {
                 "iteration": i,
+                "portal": victim,
                 "recovery_ms": round(recovery * 1000, 2) if recovery is not None else None,
                 "restore_ms": round(restore_s * 1000, 2),
                 "io_errors": errors,
@@ -115,6 +119,11 @@ def _failover_host(
         restores.append(restore_s)
         if recovery is None or recovery > window_s:
             corrupted = True  # I/O did not resume within the no_path_retry window
+
+    # The file from before the cuts must still be intact on the disk.
+    stored = driver.stored_checksum(MOUNT_PATH)
+    if stored is not None and stored != baseline_checksum:
+        corrupted = True
 
     final = driver.write_verify(MOUNT_PATH, 64)
     if final.get("checksum") != baseline_checksum or not final.get("ok"):

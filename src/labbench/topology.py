@@ -205,6 +205,7 @@ class Lab:
     targets: list[Target]
     raw: dict[str, Any] = field(default_factory=dict)
     meta: dict[str, Any] = field(default_factory=dict)
+    path: str | None = None
 
     @property
     def simulator_url(self) -> str:
@@ -281,4 +282,6 @@ def load_lab(path: str | Path) -> Lab:
     p = Path(path)
     if not p.is_file():
         raise LabSchemaError(f"lab file not found: {p}")
-    return load_lab_str(p.read_text(encoding="utf-8"))
+    lab = load_lab_str(p.read_text(encoding="utf-8"))
+    lab.path = str(p.resolve())
+    return lab

@@ -13,6 +13,7 @@
     owner: root
     group: root
     mode: "0644"
+  notify: Restart multipathd
 
 - name: Set iSCSI initiator name
   ansible.builtin.copy:
@@ -21,6 +22,17 @@
     owner: root
     group: root
     mode: "0644"
+  notify: Restart iscsid
+
+# Optional, from lab.iscsi_timeouts in the topology file. How long the initiator
+# takes to notice a dead path decides most of the failover time.
+- name: Set iSCSI timeouts
+  ansible.builtin.lineinfile:
+    path: /etc/iscsi/iscsid.conf
+    regexp: "^#?\\s*{{ item.key | regex_escape }}\\s*="
+    line: "{{ item.key }} = {{ item.value }}"
+  loop: "{{ labbench_iscsi_timeouts | default({}) | dict2items }}"
+  notify: Restart iscsid
 
 - name: Ensure LabBench runtime directory exists
   ansible.builtin.file:

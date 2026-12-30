@@ -55,7 +55,16 @@ def _collect_linux(driver: Any) -> dict[str, Any]:
         f"LABBENCH_SIMULATOR={driver.simulator_url} LABBENCH_INITIATOR={driver.initiator} "
         f"bash /tmp/labbench_collect.sh"
     )
-    return _last_json(driver.run(cmd))
+    cfg = _last_json(driver.run(cmd))
+    if driver.mode == "real" and "error" not in cfg:
+        topology = driver.disk_topology()
+        cfg.update(
+            disks=topology["disks"],
+            multipath=topology["multipath"],
+            initiator=driver.os_info()["initiator"],
+            simulated=False,
+        )
+    return cfg
 
 
 def _collect_windows(driver: Any) -> dict[str, Any]:
@@ -69,7 +78,9 @@ def _collect_windows(driver: Any) -> dict[str, Any]:
     return _last_json(driver.run(ps))
 
 
-def _drift(host: Host, cfg: dict[str, Any], thresholds: dict[str, Any]) -> list[str]:
+def _drift(
+    host: Host, cfg: dict[str, Any], thresholds: dict[str, Any], expected_iqn: str
+) -> list[str]:
     findings: list[str] = []
     expected_paths = int(thresholds["drift"]["path_count"])
     for disk in cfg.get("disks", []):
@@ -80,7 +91,6 @@ def _drift(host: Host, cfg: dict[str, Any], thresholds: dict[str, Any]) -> list[
             )
     if not cfg.get("multipath", {}).get("enabled"):
         findings.append(f"{host.name}: multipath/MPIO not enabled")
-    expected_iqn = f"iqn.2026-01.labbench:{host.name}"
     if cfg.get("initiator") != expected_iqn:
         findings.append(
             f"{host.name}: initiator={cfg.get('initiator')!r} (expected {expected_iqn!r})"
@@ -161,7 +171,7 @@ def run_collect(
             else:
                 cfg["_schema_valid"] = True
             inventory[host.name] = cfg
-            drift.extend(_drift(host, cfg, thresholds))
+            drift.extend(_drift(host, cfg, thresholds, driver.initiator))
         except Exception as exc:  # noqa: BLE001
             inventory[host.name] = {"error": f"{type(exc).__name__}: {exc}"}
         finally:

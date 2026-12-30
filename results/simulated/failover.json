@@ -1,0 +1,282 @@
+{
+  "timestamp": "20261230T065158167280Z",
+  "mode": "simulated",
+  "iterations": 5,
+  "portal_a": "172.28.0.10:3260",
+  "portal_b": "172.29.0.10:3260",
+  "thresholds": {
+    "iterations": 5,
+    "no_path_retry_window_ms": 30000,
+    "recovery_p95_ms": 9000,
+    "restore_p95_ms": 6000,
+    "by_os": {
+      "linux": {
+        "recovery_p95_ms": 9000,
+        "restore_p95_ms": 6000
+      },
+      "windows": {
+        "recovery_p95_ms": 20000,
+        "restore_p95_ms": 15000
+      }
+    },
+    "probe_interval_ms": 20
+  },
+  "hosts": [
+    {
+      "host": "linux-host-1",
+      "os_family": "linux",
+      "pass": true,
+      "iterations": [
+        {
+          "iteration": 0,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4574.73,
+          "restore_ms": 1747.1,
+          "io_errors": 53
+        },
+        {
+          "iteration": 1,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4034.28,
+          "restore_ms": 1790.22,
+          "io_errors": 46
+        },
+        {
+          "iteration": 2,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4660.74,
+          "restore_ms": 1505.18,
+          "io_errors": 52
+        },
+        {
+          "iteration": 3,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4679.68,
+          "restore_ms": 1560.32,
+          "io_errors": 52
+        },
+        {
+          "iteration": 4,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 3748.87,
+          "restore_ms": 1610.12,
+          "io_errors": 41
+        }
+      ],
+      "recovery_ms": {
+        "min": 3748.87,
+        "median": 4574.73,
+        "max": 4679.68,
+        "p95": 4679.68,
+        "count": 5
+      },
+      "restore_ms": {
+        "min": 1505.18,
+        "median": 1610.12,
+        "max": 1790.22,
+        "p95": 1790.22,
+        "count": 5
+      },
+      "io_errors": 244,
+      "corrupted": false,
+      "baseline_checksum": "f1c88a14a4e6020ad4121468b7365c4f",
+      "final_checksum": "f1c88a14a4e6020ad4121468b7365c4f",
+      "thresholds": {
+        "recovery_p95_ms": 9000.0,
+        "restore_p95_ms": 6000.0
+      }
+    },
+    {
+      "host": "linux-host-2",
+      "os_family": "linux",
+      "pass": true,
+      "iterations": [
+        {
+          "iteration": 0,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4031.18,
+          "restore_ms": 1394.79,
+          "io_errors": 46
+        },
+        {
+          "iteration": 1,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 3679.4,
+          "restore_ms": 1519.35,
+          "io_errors": 42
+        },
+        {
+          "iteration": 2,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 3817.72,
+          "restore_ms": 1846.54,
+          "io_errors": 43
+        },
+        {
+          "iteration": 3,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4160.53,
+          "restore_ms": 1783.4,
+          "io_errors": 46
+        },
+        {
+          "iteration": 4,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4324.26,
+          "restore_ms": 1842.52,
+          "io_errors": 49
+        }
+      ],
+      "recovery_ms": {
+        "min": 3679.4,
+        "median": 4031.18,
+        "max": 4324.26,
+        "p95": 4324.26,
+        "count": 5
+      },
+      "restore_ms": {
+        "min": 1394.79,
+        "median": 1783.4,
+        "max": 1846.54,
+        "p95": 1846.54,
+        "count": 5
+      },
+      "io_errors": 226,
+      "corrupted": false,
+      "baseline_checksum": "f1c88a14a4e6020ad4121468b7365c4f",
+      "final_checksum": "f1c88a14a4e6020ad4121468b7365c4f",
+      "thresholds": {
+        "recovery_p95_ms": 9000.0,
+        "restore_p95_ms": 6000.0
+      }
+    },
+    {
+      "host": "win-host-1",
+      "os_family": "windows",
+      "pass": true,
+      "iterations": [
+        {
+          "iteration": 0,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 5089.97,
+          "restore_ms": 2306.0,
+          "io_errors": 9
+        },
+        {
+          "iteration": 1,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 5049.94,
+          "restore_ms": 1782.98,
+          "io_errors": 9
+        },
+        {
+          "iteration": 2,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4653.07,
+          "restore_ms": 2300.94,
+          "io_errors": 8
+        },
+        {
+          "iteration": 3,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4652.09,
+          "restore_ms": 2275.88,
+          "io_errors": 8
+        },
+        {
+          "iteration": 4,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 5452.98,
+          "restore_ms": 2243.98,
+          "io_errors": 10
+        }
+      ],
+      "recovery_ms": {
+        "min": 4652.09,
+        "median": 5049.94,
+        "max": 5452.98,
+        "p95": 5452.98,
+        "count": 5
+      },
+      "restore_ms": {
+        "min": 1782.98,
+        "median": 2275.88,
+        "max": 2306.0,
+        "p95": 2306.0,
+        "count": 5
+      },
+      "io_errors": 44,
+      "corrupted": false,
+      "baseline_checksum": "f1c88a14a4e6020ad4121468b7365c4f",
+      "final_checksum": "f1c88a14a4e6020ad4121468b7365c4f",
+      "thresholds": {
+        "recovery_p95_ms": 20000.0,
+        "restore_p95_ms": 15000.0
+      }
+    },
+    {
+      "host": "win-host-2",
+      "os_family": "windows",
+      "pass": true,
+      "iterations": [
+        {
+          "iteration": 0,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4597.98,
+          "restore_ms": 1819.0,
+          "io_errors": 8
+        },
+        {
+          "iteration": 1,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4563.94,
+          "restore_ms": 2345.01,
+          "io_errors": 8
+        },
+        {
+          "iteration": 2,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4619.07,
+          "restore_ms": 2289.88,
+          "io_errors": 8
+        },
+        {
+          "iteration": 3,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4615.99,
+          "restore_ms": 2318.04,
+          "io_errors": 8
+        },
+        {
+          "iteration": 4,
+          "portal": "172.28.0.10:3260",
+          "recovery_ms": 4104.01,
+          "restore_ms": 2290.03,
+          "io_errors": 7
+        }
+      ],
+      "recovery_ms": {
+        "min": 4104.01,
+        "median": 4597.98,
+        "max": 4619.07,
+        "p95": 4619.07,
+        "count": 5
+      },
+      "restore_ms": {
+        "min": 1819.0,
+        "median": 2290.03,
+        "max": 2345.01,
+        "p95": 2345.01,
+        "count": 5
+      },
+      "io_errors": 39,
+      "corrupted": false,
+      "baseline_checksum": "f1c88a14a4e6020ad4121468b7365c4f",
+      "final_checksum": "f1c88a14a4e6020ad4121468b7365c4f",
+      "thresholds": {
+        "recovery_p95_ms": 20000.0,
+        "restore_p95_ms": 15000.0
+      }
+    }
+  ]
+}

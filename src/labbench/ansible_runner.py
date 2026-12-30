@@ -67,7 +67,7 @@ def run_provision(lab: Lab, limit: str | None = None, check: bool = False) -> di
     env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
     env["ANSIBLE_NOCOLOR"] = "1"
     env["ANSIBLE_FORCE_COLOR"] = "0"
-    env["LABBENCH_LAB"] = str(paths.default_lab_path())
+    env["LABBENCH_LAB"] = lab.path or str(paths.default_lab_path())
     env["PYTHONUNBUFFERED"] = "1"
 
     start = time.monotonic()

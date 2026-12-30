@@ -105,6 +105,11 @@ class HostDriver(ABC):
     @abstractmethod
     def io_probe(self) -> dict[str, Any]: ...
 
+    def stored_checksum(self, path: str) -> str | None:
+        """Checksum of the file ``write_verify`` left behind, or None if not supported."""
+
+        return None
+
     def close(self) -> None:  # noqa: B027 - optional no-op hook
         """Release any resources held by the driver (optional)."""
 

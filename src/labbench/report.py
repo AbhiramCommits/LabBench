@@ -209,7 +209,7 @@ def _markdown(context: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_report_context() -> dict[str, Any]:
+def build_report_context(lab_name: str) -> dict[str, Any]:
     junit = paths.artifacts_dir() / "junit.xml"
     matrix_rows, failures = _junit_data(junit)
     inventory = _load_json(paths.artifacts_dir() / "lab_inventory.json")
@@ -234,7 +234,7 @@ def build_report_context() -> dict[str, Any]:
     return {
         "run_timestamp": paths.timestamp(),
         "mode": failover.get("mode") or inventory.get("mode") or provision.get("mode") or "unknown",
-        "lab_name": "dev-lab",
+        "lab_name": lab_name,
         "totals": totals,
         "matrix": matrix,
         "failover": _failover_rows(failover),
@@ -258,8 +258,8 @@ def render_html(context: dict[str, Any]) -> str:
     return template.render(**context)
 
 
-def run_report() -> dict[str, Any]:
-    context = build_report_context()
+def run_report(lab_name: str) -> dict[str, Any]:
+    context = build_report_context(lab_name)
     markdown = render_markdown(context)
     html = render_html(context)
 

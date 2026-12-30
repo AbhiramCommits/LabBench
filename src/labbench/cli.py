@@ -274,7 +274,7 @@ def report(ctx: click.Context, open_report: bool) -> None:
 
     from .report import run_report
 
-    result = run_report()
+    result = run_report(_load_lab_or_die(ctx).name)
     click.echo(f"HTML: {result['html']}")
     click.echo(f"MD  : {result['markdown']}")
     if result.get("triage"):

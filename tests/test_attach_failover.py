@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 from fakes import FakeDriver
 from labbench.thresholds import load_thresholds
 from labbench.topology import Host, Lab, Lun, Target
@@ -85,3 +87,30 @@ def test_failover_reports_artifact_path() -> None:
     result = run_failover(_lab(), iterations=1, driver_factory=_factory())
     assert result["artifact"].endswith(".json")
     assert "failover_" in result["artifact"]
+
+
+class _HeldRequests(FakeDriver):
+    """Like a real disk: a request waits until it can finish, and path B may be in use."""
+
+    failed: list[str] = []
+
+    def io_probe(self):
+        while not (result := super().io_probe())["ok"]:
+            time.sleep(0.005)
+        return result
+
+    def paths(self, target=None):
+        data = super().paths(target)
+        data["paths"][1]["in_use"] = True
+        return data
+
+    def fail_path(self, portal):
+        self.failed.append(portal)
+        return super().fail_path(portal)
+
+
+def test_failover_counts_the_time_a_request_was_held() -> None:
+    result = run_failover(_lab(), iterations=2, driver_factory=_HeldRequests)
+    for host in result["hosts"]:
+        assert host["recovery_ms"]["min"] >= 140  # 150 ms delay
+    assert set(_HeldRequests.failed) == {"pB"}  # it cuts the path that carries I/O

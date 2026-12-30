@@ -105,7 +105,7 @@ def run_validation(
         args += ["-n", str(numprocesses)]
 
     env = dict(os.environ)
-    env["LABBENCH_LAB"] = str(paths.default_lab_path())
+    env["LABBENCH_LAB"] = lab.path or str(paths.default_lab_path())
     env["PYTHONUNBUFFERED"] = "1"
     if hosts:
         env["LABBENCH_HOSTS"] = ",".join(sorted(hosts))

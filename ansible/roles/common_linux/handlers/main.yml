@@ -1,12 +1,13 @@
 ---
 # Handlers are intentionally limited to non-systemd actions because the lab
 # hosts are containers. Real hosts with systemd will run these.
-- name: Reload multipath configuration
-  ansible.builtin.command: >
-    multipathd reconfigure
+# A restart, because a reload may keep the old check interval. The disks stay up.
+- name: Restart multipathd
+  ansible.builtin.service:
+    name: multipathd
+    state: restarted
   when:
     - not (ansible_virtualization_type | default('') == 'docker')
-  changed_when: true
   failed_when: false
 
 - name: Restart iscsid
