@@ -39,7 +39,7 @@ jobs:
           .venv/bin/python - <<'PY'
           import yaml
           lab = yaml.safe_load(open("labs/real-lab.yml"))
-          del lab["lab"]["iscsi_timeouts"]
+          del lab["lab"]["iscsi_timeouts"], lab["lab"]["path_check_interval"]
           yaml.safe_dump(lab, open("labs/real-lab-default.yml", "w"))
           PY
           lb=".venv/bin/labbench --lab labs/real-lab-default.yml"

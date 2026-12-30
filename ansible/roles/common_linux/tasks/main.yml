@@ -13,7 +13,7 @@
     owner: root
     group: root
     mode: "0644"
-  notify: Reload multipath configuration
+  notify: Restart multipathd
 
 - name: Set iSCSI initiator name
   ansible.builtin.copy:

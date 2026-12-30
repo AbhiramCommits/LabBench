@@ -1,4 +1,3 @@
----
 # /etc/multipath.conf - managed by LabBench (roles/common_linux).
 defaults {
     user_friendly_names  {{ multipath.user_friendly_names }}
@@ -6,7 +5,7 @@ defaults {
     failback             {{ multipath.failback }}
     no_path_retry        {{ multipath.no_path_retry }}
     path_checker         {{ multipath.path_checker }}
-    polling_interval     {{ multipath.polling_interval }}
+    polling_interval     {{ labbench_path_check_interval | default(multipath.polling_interval) }}
     find_multipaths      yes
 }
 
@@ -18,9 +17,10 @@ blacklist {
 
 devices {
     device {
-        vendor               "LabBench"
-        product              "iSCSI LUN"
-        path_grouping_policy failover
+        # Without this entry the built-in one for Linux targets wins over the defaults above.
+        vendor               "LIO-ORG"
+        product              ".*"
+        path_grouping_policy {{ multipath.path_grouping_policy }}
         path_checker         tur
         failback             immediate
         no_path_retry        {{ multipath.no_path_retry }}

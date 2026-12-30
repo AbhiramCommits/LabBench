@@ -12,6 +12,8 @@ lab:
     node.conn[0].timeo.noop_out_interval: 1
     node.conn[0].timeo.noop_out_timeout: 2
     node.session.timeo.replacement_timeout: 5
+  # Seconds between checks of each path, so a repaired one returns sooner. The default is 5.
+  path_check_interval: 1
 
 hosts:
   - name: linux-host-1
