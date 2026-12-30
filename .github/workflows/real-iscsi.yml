@@ -1,0 +1,75 @@
+# Real iSCSI and multipath: three KVM virtual machines on one GitHub runner.
+name: real-iscsi
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/real-iscsi.yml"
+      - "ansible/**"
+      - "config/**"
+      - "docker/storage-target/**"
+      - "labs/real-lab.yml"
+      - "scripts/real_lab.sh"
+      - "src/**"
+      - "tests/validation/**"
+
+jobs:
+  real:
+    name: Real iSCSI and multipath
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -q -e '.[dev]'
+          .venv/bin/ansible-galaxy collection install --offline -r ansible/requirements.yml
+          sudo apt-get update -q
+          sudo apt-get install -yq qemu-system-x86 qemu-utils cloud-image-utils sshpass
+      - name: Start the machines
+        run: sudo scripts/real_lab.sh up
+      # First with the timeouts Ubuntu ships, then with the ones in labs/real-lab.yml.
+      - name: Measure failover with the default timeouts
+        run: |
+          python3 - <<'PY'
+          import yaml
+          lab = yaml.safe_load(open("labs/real-lab.yml"))
+          del lab["lab"]["iscsi_timeouts"]
+          yaml.safe_dump(lab, open("labs/real-lab-default.yml", "w"))
+          PY
+          lb=".venv/bin/labbench --lab labs/real-lab-default.yml"
+          $lb provision
+          $lb attach
+          $lb validate --only failover || echo "outside the limits in config/thresholds.yml"
+          mkdir -p default-timeouts && mv artifacts/* default-timeouts/
+          .venv/bin/python scripts/detach.py labs/real-lab.yml
+      - name: Provision, attach, validate, collect, report
+        run: |
+          lb=".venv/bin/labbench --lab labs/real-lab.yml"
+          $lb provision
+          $lb provision
+          $lb attach
+          $lb validate
+          $lb collect
+          $lb report
+      - name: Show the state of the hosts
+        if: always()
+        run: |
+          for n in 21 22; do
+            sshpass -p labbench ssh -o StrictHostKeyChecking=no "root@10.77.0.$n" \
+              'hostname; uname -r; iscsiadm -m session; multipath -ll; journalctl -k --no-pager | grep -iE "iscsi|multipath|sd[a-z]" | tail -25'
+          done
+          sshpass -p labbench ssh -o StrictHostKeyChecking=no root@10.77.0.10 'targetcli ls; journalctl -u labbench-target --no-pager | tail'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-iscsi
+          path: |
+            artifacts/
+            default-timeouts/
+            logs/

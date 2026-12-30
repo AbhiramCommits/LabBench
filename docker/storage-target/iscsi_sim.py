@@ -340,53 +340,54 @@ def make_handler(sim: Simulator) -> type[BaseHTTPRequestHandler]:
 
 
 def setup_real_target(sim: Simulator) -> None:
-    """Best-effort configuration of a *real* LIO target via targetcli.
+    """Create a *real* LIO target with targetcli; raise if any step fails.
 
-    Only attempted when :func:`detect_mode` reports ``real``. Errors are logged
-    and non-fatal so the management API still comes up.
+    Every initiator in ``LABBENCH_INITIATORS`` gets its own disks. Two hosts must not
+    mount the same ext4 disk, so sharing one would destroy it. An existing target with
+    the same name is left as it is.
     """
 
     import subprocess
 
-    targetcli = shutil.which("targetcli")
-    if not targetcli:
-        print(json.dumps({"event": "real-setup-skipped", "reason": "no targetcli"}), flush=True)
-        return
+    def targetcli(*words: str) -> str:
+        done = subprocess.run(["targetcli", *words], capture_output=True, text=True, timeout=60)
+        if done.returncode:
+            raise RuntimeError(f"targetcli {' '.join(words)}: {done.stdout}{done.stderr}")
+        return done.stdout
+
     target = next(iter(sim.targets.values()))
     iqn = target["iqn"]
-    commands = []
-    for lun in target["luns"]:
-        name = f"{iqn.replace(':', '-')}-lun{lun['id']}"
-        commands.append(
-            f"backstores/fileio create {name} /var/lib/labbench/{name}.img {lun['size_gb']}G"
-        )
-    commands.append(f"iscsi/ create {iqn}")
-    for lun in target["luns"]:
-        name = f"{iqn.replace(':', '-')}-lun{lun['id']}"
-        commands.append(f"iscsi/{iqn}/tpg1/luns create /backstores/fileio/{name}")
+    if iqn in targetcli("ls", "iscsi/", "1"):
+        return
+    initiators = [i for i in os.environ.get("LABBENCH_INITIATORS", "").split(",") if i]
+    if not initiators:
+        raise RuntimeError("set LABBENCH_INITIATORS to the initiator names of the hosts")
+    os.makedirs("/var/lib/labbench", exist_ok=True)
+    tpg = f"iscsi/{iqn}/tpg1"
+    targetcli("set", "global", "auto_add_default_portal=false", "auto_add_mapped_luns=false")
+    targetcli("iscsi/", "create", iqn)
     for portal in sim.portals:
-        addr, _, port = portal.partition(":")
-        commands.append(f"iscsi/{iqn}/tpg1/portals create {addr} {port or 3260}")
-    commands.append(f"iscsi/{iqn}/tpg1 set attribute authentication=0 demo_mode_write_protect=0")
-    script = "\n".join(commands + ["saveconfig"])
-    try:
-        proc = subprocess.run(
-            [targetcli], input=script, capture_output=True, text=True, timeout=120, check=False
-        )
-        print(
-            json.dumps(
-                {
-                    "event": "real-setup",
-                    "iqn": iqn,
-                    "commands": len(commands),
-                    "returncode": proc.returncode,
-                    "stderr": (proc.stderr or "").strip()[-500:],
-                }
-            ),
-            flush=True,
-        )
-    except Exception as exc:  # pragma: no cover - only on real hosts
-        print(json.dumps({"event": "real-setup-failed", "error": str(exc)}), flush=True)
+        address, _, port = portal.rpartition(":")
+        targetcli(f"{tpg}/portals", "create", address, port)
+    index = 0
+    for initiator in initiators:
+        targetcli(f"{tpg}/acls", "create", initiator)
+        for lun in target["luns"]:
+            name = f"{initiator.rpartition(':')[2]}-lun{lun['id']}"
+            targetcli(
+                "backstores/fileio",
+                "create",
+                f"name={name}",
+                f"file_or_dev=/var/lib/labbench/{name}.img",
+                f"size={lun['size_gb']}G",
+                "write_back=false",
+            )
+            targetcli(f"{tpg}/luns", "create", f"/backstores/fileio/{name}", f"lun={index}")
+            targetcli(f"{tpg}/acls/{initiator}", "create", str(lun["id"]), str(index))
+            index += 1
+    targetcli(tpg, "set", "attribute", "authentication=0", "generate_node_acls=0")
+    targetcli("saveconfig")
+    print(json.dumps({"event": "real-setup", "iqn": iqn, "disks": index}), flush=True)
 
 
 def build_sim_from_env() -> Simulator:

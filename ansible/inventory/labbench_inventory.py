@@ -60,6 +60,7 @@ def build_inventory() -> dict:
             "labbench_tags": host.tags,
             "labbench_initiator": initiator,
             "labbench_container": host.tags.get("container", name),
+            "labbench_iscsi_timeouts": lab.meta.get("iscsi_timeouts", {}),
             "labbench_disk_timeout_s": host.tags.get("disk_timeout_s", 60),
         }
         if host.os_family == "linux":
