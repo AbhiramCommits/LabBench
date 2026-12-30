@@ -96,7 +96,8 @@ mount or session is stale.
    ```bash
    labbench attach --host linux-host-1
    ```
-3. On real hardware the equivalent is:
+3. In the real lab, `python scripts/detach.py labs/real-lab.yml` unmounts the disk and
+   logs out. By hand it is:
    ```bash
    iscsiadm -m node -u; iscsiadm -m node -l; multipath -F; multipath -r
    ```
