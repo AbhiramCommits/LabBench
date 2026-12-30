@@ -1,0 +1,52 @@
+{
+  "timestamp": "20261230T071911399209Z",
+  "mode": "real",
+  "duration_seconds": 11.001916999000002,
+  "limit": null,
+  "check": false,
+  "command": [
+    "/home/runner/work/LabBench/LabBench/.venv/bin/ansible-playbook",
+    "playbooks/site.yml",
+    "-i",
+    "inventory/labbench_inventory.py",
+    "--diff"
+  ],
+  "playbook": {
+    "ok": 21,
+    "changed": 0,
+    "failed": 0,
+    "unreachable": 0,
+    "skipped": 3,
+    "duration_seconds": 11.001916999000002,
+    "returncode": 0
+  },
+  "hosts": [
+    {
+      "host": "linux-host-1",
+      "ok": 9,
+      "changed": 0,
+      "failed": 0,
+      "unreachable": 0,
+      "skipped": 1,
+      "rescued": 0
+    },
+    {
+      "host": "linux-host-2",
+      "ok": 9,
+      "changed": 0,
+      "failed": 0,
+      "unreachable": 0,
+      "skipped": 1,
+      "rescued": 0
+    },
+    {
+      "host": "storage-target",
+      "ok": 3,
+      "changed": 0,
+      "failed": 0,
+      "unreachable": 0,
+      "skipped": 1,
+      "rescued": 0
+    }
+  ]
+}

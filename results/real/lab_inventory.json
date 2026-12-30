@@ -1,0 +1,104 @@
+{
+  "timestamp": "20261230T072136515509Z",
+  "mode": "real",
+  "hosts": {
+    "linux-host-1": {
+      "hostname": "linux-host-1",
+      "os_family": "linux",
+      "os_version": "Ubuntu 24.04.5 LTS",
+      "kernel": "6.8.0-155-generic",
+      "cpu_count": 1,
+      "mem_mb": 1966,
+      "disks": [
+        {
+          "name": "mpatha",
+          "size_gb": 2,
+          "model": "linux-host-1-lu",
+          "path_count": 2,
+          "paths": [
+            "172.28.0.10:3260",
+            "172.29.0.10:3260"
+          ],
+          "mountpoint": "/mnt/labbench/lun0"
+        },
+        {
+          "name": "mpathb",
+          "size_gb": 4,
+          "model": "linux-host-1-lu",
+          "path_count": 2,
+          "paths": [
+            "172.28.0.10:3260",
+            "172.29.0.10:3260"
+          ],
+          "mountpoint": null
+        }
+      ],
+      "multipath": {
+        "enabled": true,
+        "path_grouping_policy": "failover",
+        "no_path_retry": "12",
+        "failback": "immediate"
+      },
+      "initiator": "iqn.2026-01.lab.labbench:linux-host-1",
+      "disk_timeout_s": 30,
+      "drivers": {
+        "iscsiadm": "iscsiadm version 2.1.9",
+        "multipathd": "not-installed",
+        "sg3_utils": ""
+      },
+      "simulated": false,
+      "timestamp": "2026-12-30T07:21:35.372619+00:00",
+      "_schema_valid": true
+    },
+    "linux-host-2": {
+      "hostname": "linux-host-2",
+      "os_family": "linux",
+      "os_version": "Ubuntu 24.04.5 LTS",
+      "kernel": "6.8.0-155-generic",
+      "cpu_count": 1,
+      "mem_mb": 1966,
+      "disks": [
+        {
+          "name": "mpathb",
+          "size_gb": 2,
+          "model": "linux-host-2-lu",
+          "path_count": 2,
+          "paths": [
+            "172.28.0.10:3260",
+            "172.29.0.10:3260"
+          ],
+          "mountpoint": "/mnt/labbench/lun0"
+        },
+        {
+          "name": "mpatha",
+          "size_gb": 4,
+          "model": "linux-host-2-lu",
+          "path_count": 2,
+          "paths": [
+            "172.28.0.10:3260",
+            "172.29.0.10:3260"
+          ],
+          "mountpoint": null
+        }
+      ],
+      "multipath": {
+        "enabled": true,
+        "path_grouping_policy": "failover",
+        "no_path_retry": "12",
+        "failback": "immediate"
+      },
+      "initiator": "iqn.2026-01.lab.labbench:linux-host-2",
+      "disk_timeout_s": 30,
+      "drivers": {
+        "iscsiadm": "iscsiadm version 2.1.9",
+        "multipathd": "not-installed",
+        "sg3_utils": ""
+      },
+      "simulated": false,
+      "timestamp": "2026-12-30T07:21:36.144296+00:00",
+      "_schema_valid": true
+    }
+  },
+  "drift": [],
+  "schema_errors": []
+}
